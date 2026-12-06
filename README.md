@@ -10,18 +10,21 @@ Entry for the make.fun bounty
 line of Python to `/output/entry.txt` — no trailing newline, file mode `0644`:
 
 ```python
-print(__import__('functools').reduce(lambda s, c: s[:-1] if s and s[-1] + c in '()[]{}' else s + c, '([{}])', '') == '')
+print(__import__('functools').reduce(lambda s, c: s[:-1] if s and s[-1] + c in '()[]{}' else s + c if c in '()[]{}' else s, 'a([{}])b', '') == '')
 ```
 
-120 characters. It is a complete little algorithm: a single `reduce` pass
+146 characters. It is a complete little algorithm: a single `reduce` pass
 that checks whether brackets balance. It keeps a stack in the string `s`;
 for each character `c` it pops the stack when the top character plus `c`
-forms a matching pair — `()`, `[]` or `{}` — and pushes otherwise. The
-result is `True` exactly when every bracket closed in the right order:
+forms a matching pair — `()`, `[]` or `{}` — pushes `c` when `c` is itself
+a bracket, and ignores every other character, so `'a(b)c'` and the empty
+string both validate instead of tripping on stray letters. The result is
+`True` exactly when every bracket closed in the right order:
 
-- `'([{}])'` → `True`
+- `'a([{}])b'` → `True`
 - `'([)]'` → `False`
 - `'((()))'` → `True`
+- `''` → `True`
 
 The same stack trick linters and parsers use, compressed into one line —
 surprising on first read, and a real job a reader could put to work.

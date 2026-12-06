@@ -6,15 +6,17 @@ Pure standard library, fully deterministic: the same bytes are written
 on every run.
 
 Gate (competition.yaml / RULES.txt): /output/entry.txt must be UTF-8
-text of 1 to 500 characters, not only whitespace. This entry is 120
+text of 1 to 500 characters, not only whitespace. This entry is 146
 characters, one line, ASCII.
 
 The line itself is a complete little algorithm: a single reduce pass
 that checks whether brackets balance. It keeps a stack in the string
 s; for each character c it pops the stack when the top character plus c
-forms a matching pair — (), [] or {} — and pushes otherwise. The result
-is True exactly when every bracket closed in the right order:
-'([{}])' -> True, '([)]' -> False, '((()))' -> True.
+forms a matching pair — (), [] or {} — pushes c when c is itself a
+bracket, and ignores every other character, so 'a(b)c' and the empty
+string both validate (True) instead of tripping on stray letters. The
+result is True exactly when every bracket closed in the right order:
+'a([{}])b' -> True, '([)]' -> False, '((()))' -> True, '' -> True.
 """
 
 import os
@@ -22,7 +24,7 @@ import sys
 
 TEXT = (
     "print(__import__('functools').reduce(lambda s, c: s[:-1] if s and "
-    "s[-1] + c in '()[]{}' else s + c, '([{}])', '') == '')"
+    "s[-1] + c in '()[]{}' else s + c if c in '()[]{}' else s, 'a([{}])b', '') == '')"
 )
 
 
